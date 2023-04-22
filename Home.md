@@ -89,4 +89,80 @@ Utilizando essa chave para decifrar o arquivo com o ``caesar.c``, obtemos o arqu
 
 ### vevxaYL8
 
+O método utilizado para descobrir a chave desse arquivo foi um pouco diferente. Apesar de ser possível usar o histograma, a chave usada para cifrar o arquivo não está entre os caracteres mais frequentes.
+```
+40 31
+48 31
+30 30
+38 30
+89 28
+76 27
+28 26
+160 26
+136 26
+152 25
+...
+```
 
+Então, podemos utilizar o método de **brute-force**, testando todas as possíveis chaves e lendo o arquivo resultante com o programa ``file``:
+
+```python
+    import os
+    import sys
+
+    def main():
+        if len(sys.argv) != 2:
+            print('''Uso: scrypt.py [arquivo]''')
+        else:
+            file = sys.argv[1]
+            for i in range(257):
+                os.system(f'./caesar -{i} {file} > out.out')
+                os.system(f"echo 'key: {i}' && file out.out") 
+    main()
+```
+
+Usando o script acima e deletando as entradas que contém apenas ``data``, temos:
+
+```
+key: 24
+out.out: bzip2 compressed data, block size = 900k
+
+key: 106
+out.out: SysEx File - Fender
+
+key: 111
+out.out: DOS executable (COM)
+
+key: 113
+out.out: DOS executable (COM)
+
+key: 148
+out.out: OpenPGP Public Key
+
+key: 149
+out.out: OpenPGP Secret Key
+
+key: 162
+out.out: COM executable for DOS
+
+key: 191
+out.out: OpenPGP Public Key
+key: 192
+out.out: OpenPGP Public Key
+key: 193
+out.out: OpenPGP Public Key
+key: 194
+out.out: OpenPGP Public Key
+key: 195
+out.out: PGP Secret Sub-key -
+key: 196
+out.out: OpenPGP Secret Key
+key: 197
+out.out: OpenPGP Secret Key
+key: 198
+out.out: OpenPGP Secret Key
+
+key: 206
+out.out: DOS executable (COM, 0x8C-variant)
+```
+Testando a primeira opção e descomprimindo com ``bzip2 -dk [arquivo]``, obtemos um ``[arquivo].out``. Lendo o conteúdo desse arquivo, podemos ver que se trata de um arquivo **xml**.
